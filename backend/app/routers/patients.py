@@ -1,0 +1,43 @@
+from typing import List, Optional
+from fastapi import APIRouter, Depends, Query
+from sqlmodel import Session, select
+
+from ..database import get_session
+from ..models.patient import Patient, PatientRead
+from ..models.user import User
+from ..core.dependencies import get_current_user
+
+router = APIRouter(prefix="/patients", tags=["patients"])
+
+
+@router.get("/", response_model=List[PatientRead])
+async def list_patients(
+    name: Optional[str] = Query(default=None, description="Filter by patient name (partial match)"),
+    patient_id: Optional[str] = Query(default=None, description="Filter by DICOM Patient ID"),
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=50, le=200),
+    session: Session = Depends(get_session),
+    _: User = Depends(get_current_user),
+):
+    """List patients with optional name/ID filter. All authenticated roles."""
+    query = select(Patient)
+    if name:
+        query = query.where(Patient.patient_name.ilike(f"%{name}%"))
+    if patient_id:
+        query = query.where(Patient.patient_id.ilike(f"%{patient_id}%"))
+    query = query.offset(skip).limit(limit)
+    return session.exec(query).all()
+
+
+@router.get("/{patient_id}", response_model=PatientRead)
+async def get_patient(
+    patient_id: int,
+    session: Session = Depends(get_session),
+    _: User = Depends(get_current_user),
+):
+    """Get a single patient by DB ID."""
+    patient = session.get(Patient, patient_id)
+    if not patient:
+        from fastapi import HTTPException
+        raise HTTPException(status_code=404, detail="Patient not found")
+    return patient
