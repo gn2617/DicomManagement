@@ -17,11 +17,18 @@
         <div class="card-body d-flex flex-column flex-sm-row justify-content-between align-items-start gap-3">
           <div>
             <h2 class="h5 fw-bold mb-1">{{ study.study_description || 'No description' }}</h2>
-            <p class="text-secondary small mb-0">
+            <p class="text-secondary small mb-1">
               <span class="me-3"><i class="bi bi-calendar3 me-1"></i>{{ study.study_date || '—' }}</span>
               <span class="me-3"><i class="bi bi-file-text me-1"></i>{{ study.accession_number || '—' }}</span>
               <span><i class="bi bi-person-badge me-1"></i>{{ study.referring_physician || '—' }}</span>
             </p>
+            <router-link
+              v-if="study.patient_id"
+              :to="`/patients/${study.patient_id}`"
+              class="small text-decoration-none"
+            >
+              <i class="bi bi-person-circle me-1"></i>View Patient
+            </router-link>
           </div>
           <button class="btn btn-primary btn-sm flex-shrink-0" @click="downloadStudy">
             <i class="bi bi-download me-1"></i>Download Study (.zip)
