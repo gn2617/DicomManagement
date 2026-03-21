@@ -1,44 +1,54 @@
 <template>
-  <div class="login-page">
-    <div class="login-card">
-      <div class="login-header">
-        <div class="logo">🏥</div>
-        <h1>DICOM Management</h1>
-        <p>Sign in to your account</p>
+  <div class="min-vh-100 d-flex align-items-center justify-content-center bg-body">
+    <div class="card shadow-lg" style="width: 100%; max-width: 420px;">
+      <div class="card-body p-4 p-md-5">
+        <!-- Header -->
+        <div class="text-center mb-4">
+          <i class="bi bi-hospital fs-1 text-primary"></i>
+          <h1 class="h4 fw-bold mt-2 mb-1">DICOM Management</h1>
+          <p class="text-secondary small">Sign in to your account</p>
+        </div>
+
+        <form @submit.prevent="handleLogin">
+          <div class="mb-3">
+            <label for="username" class="form-label">Username</label>
+            <input
+              id="username"
+              v-model="form.username"
+              type="text"
+              class="form-control"
+              placeholder="Enter username"
+              autocomplete="username"
+              required
+            />
+          </div>
+
+          <div class="mb-3">
+            <label for="password" class="form-label">Password</label>
+            <input
+              id="password"
+              v-model="form.password"
+              type="password"
+              class="form-control"
+              placeholder="Enter password"
+              autocomplete="current-password"
+              required
+            />
+          </div>
+
+          <div v-if="errorMsg" class="alert alert-danger py-2" role="alert">
+            <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ errorMsg }}
+          </div>
+
+          <button type="submit" :disabled="loading" class="btn btn-primary w-100">
+            <span v-if="loading">
+              <span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
+              Signing in…
+            </span>
+            <span v-else><i class="bi bi-box-arrow-in-right me-2"></i>Sign In</span>
+          </button>
+        </form>
       </div>
-
-      <form @submit.prevent="handleLogin" class="login-form">
-        <div class="field">
-          <label for="username">Username</label>
-          <input
-            id="username"
-            v-model="form.username"
-            type="text"
-            placeholder="Enter username"
-            autocomplete="username"
-            required
-          />
-        </div>
-
-        <div class="field">
-          <label for="password">Password</label>
-          <input
-            id="password"
-            v-model="form.password"
-            type="password"
-            placeholder="Enter password"
-            autocomplete="current-password"
-            required
-          />
-        </div>
-
-        <div v-if="errorMsg" class="error-msg">{{ errorMsg }}</div>
-
-        <button type="submit" :disabled="loading" class="btn-primary">
-          <span v-if="loading">Signing in…</span>
-          <span v-else>Sign In</span>
-        </button>
-      </form>
     </div>
   </div>
 </template>

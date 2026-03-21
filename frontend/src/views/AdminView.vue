@@ -1,50 +1,63 @@
 <template>
-  <div class="admin-view">
-    <div class="page-header">
-      <h2>User Management</h2>
-      <button class="btn-primary" @click="openCreateModal">+ New User</button>
+  <div>
+    <!-- Page header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h2 class="h4 fw-bold mb-0">User Management</h2>
+      <button class="btn btn-primary btn-sm" @click="openCreateModal">
+        <i class="bi bi-person-plus-fill me-1"></i>New User
+      </button>
     </div>
 
-    <div v-if="loading" class="state-msg">Loading users…</div>
-    <div v-else-if="error" class="state-msg error">{{ error }}</div>
+    <div v-if="loading" class="text-center py-5 text-secondary">
+      <span class="spinner-border spinner-border-sm me-2" role="status"></span>Loading users…
+    </div>
+    <div v-else-if="error" class="alert alert-danger" role="alert">
+      <i class="bi bi-exclamation-triangle-fill me-2"></i>{{ error }}
+    </div>
 
-    <table v-else class="users-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Username</th>
-          <th>Email</th>
-          <th>Role</th>
-          <th>Active</th>
-          <th>Created</th>
-          <th>Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <tr v-for="u in users" :key="u.id">
-          <td>{{ u.id }}</td>
-          <td>{{ u.username }}</td>
-          <td>{{ u.email }}</td>
-          <td><span class="role-badge" :class="u.role">{{ u.role }}</span></td>
-          <td>
-            <span :class="u.is_active ? 'active' : 'inactive'">
-              {{ u.is_active ? 'Yes' : 'No' }}
-            </span>
-          </td>
-          <td>{{ formatDate(u.created_at) }}</td>
-          <td class="actions">
-            <button class="btn-sm" @click="openEditModal(u)">Edit</button>
-            <button
-              class="btn-sm danger"
-              @click="deleteUser(u)"
-              :disabled="u.id === currentUser.id"
-            >
-              Delete
-            </button>
-          </td>
-        </tr>
-      </tbody>
-    </table>
+    <div v-else class="table-responsive">
+      <table class="table table-hover table-sm align-middle">
+        <thead class="table-dark">
+          <tr>
+            <th class="text-uppercase small fw-semibold text-secondary">ID</th>
+            <th class="text-uppercase small fw-semibold text-secondary">Username</th>
+            <th class="text-uppercase small fw-semibold text-secondary">Email</th>
+            <th class="text-uppercase small fw-semibold text-secondary">Role</th>
+            <th class="text-uppercase small fw-semibold text-secondary">Active</th>
+            <th class="text-uppercase small fw-semibold text-secondary">Created</th>
+            <th class="text-uppercase small fw-semibold text-secondary">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="u in users" :key="u.id">
+            <td class="text-secondary small">{{ u.id }}</td>
+            <td class="fw-semibold">{{ u.username }}</td>
+            <td>{{ u.email }}</td>
+            <td><span :class="roleBadgeClass(u.role)">{{ u.role }}</span></td>
+            <td>
+              <span :class="u.is_active ? 'badge bg-success' : 'badge bg-danger'">
+                {{ u.is_active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td class="text-secondary small">{{ formatDate(u.created_at) }}</td>
+            <td>
+              <div class="d-flex gap-1">
+                <button class="btn btn-outline-secondary btn-sm" @click="openEditModal(u)">
+                  <i class="bi bi-pencil"></i>
+                </button>
+                <button
+                  class="btn btn-outline-danger btn-sm"
+                  @click="deleteUser(u)"
+                  :disabled="u.id === currentUser.id"
+                >
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
 
     <!-- Create / Edit Modal -->
     <UserForm
@@ -124,104 +137,16 @@ function formatDate(dt) {
   if (!dt) return '—'
   return new Date(dt).toLocaleDateString()
 }
+
+const roleBadgeMap = {
+  admin: 'badge bg-warning text-dark text-uppercase',
+  radiologist: 'badge bg-primary text-uppercase',
+  technician: 'badge bg-success text-uppercase',
+  referring_physician: 'badge bg-info text-dark text-uppercase',
+  viewer: 'badge bg-secondary text-uppercase',
+}
+
+function roleBadgeClass(role) {
+  return roleBadgeMap[role] ?? 'badge bg-secondary text-uppercase'
+}
 </script>
-
-<style scoped>
-.admin-view {
-  display: flex;
-  flex-direction: column;
-  gap: 1.5rem;
-}
-
-.page-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.page-header h2 {
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.btn-primary {
-  padding: 0.55rem 1.1rem;
-  background: #3182ce;
-  color: white;
-  border: none;
-  border-radius: 7px;
-  font-weight: 600;
-  transition: background 0.2s;
-}
-
-.btn-primary:hover {
-  background: #2b6cb0;
-}
-
-.users-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.875rem;
-}
-
-.users-table th,
-.users-table td {
-  padding: 0.75rem 1rem;
-  text-align: left;
-  border-bottom: 1px solid #2d3748;
-}
-
-.users-table th {
-  color: #718096;
-  font-weight: 600;
-  font-size: 0.75rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.users-table tbody tr:hover {
-  background: #1a2035;
-}
-
-.role-badge {
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.role-badge.admin          { background: #744210; color: #fbd38d; }
-.role-badge.radiologist    { background: #1a365d; color: #90cdf4; }
-.role-badge.technician     { background: #1c4532; color: #9ae6b4; }
-.role-badge.referring_physician { background: #44337a; color: #d6bcfa; }
-.role-badge.viewer         { background: #2d3748; color: #e2e8f0; }
-
-.active   { color: #68d391; }
-.inactive { color: #fc8181; }
-
-.actions {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.btn-sm {
-  padding: 0.3rem 0.65rem;
-  background: #2d3748;
-  color: #e2e8f0;
-  border: 1px solid #4a5568;
-  border-radius: 5px;
-  font-size: 0.8rem;
-  transition: background 0.2s;
-}
-
-.btn-sm:hover:not(:disabled) {
-  background: #4a5568;
-}
-
-.btn-sm.danger { color: #fc8181; }
-.btn-sm.danger:hover:not(:disabled) { background: #742a2a; border-color: #fc8181; }
-.btn-sm:disabled { opacity: 0.4; cursor: not-allowed; }
-
-.state-msg { color: #718096; text-align: center; padding: 2rem; }
-.state-msg.error { color: #fc8181; }
-</style>

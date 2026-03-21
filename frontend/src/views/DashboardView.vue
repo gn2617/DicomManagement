@@ -1,8 +1,10 @@
 <template>
-  <div class="layout">
+  <div class="d-flex flex-column min-vh-100">
     <NavBar />
-    <main class="main-content">
-      <router-view />
+    <main class="flex-grow-1 py-4">
+      <div class="container-xl">
+        <router-view />
+      </div>
     </main>
   </div>
 </template>
@@ -10,19 +12,3 @@
 <script setup>
 import NavBar from '@/components/NavBar.vue'
 </script>
-
-<style scoped>
-.layout {
-  display: flex;
-  flex-direction: column;
-  min-height: 100vh;
-}
-
-.main-content {
-  flex: 1;
-  padding: 1.5rem 2rem;
-  max-width: 1400px;
-  width: 100%;
-  margin: 0 auto;
-}
-</style>

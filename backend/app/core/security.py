@@ -10,22 +10,15 @@ pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
 ALGORITHM = "HS256"
 
-_BCRYPT_MAX_BYTES = 72
-
-
-def _truncate(password: str) -> str:
-    """Truncate to bcrypt's 72-byte hard limit."""
-    return password.encode("utf-8")[:_BCRYPT_MAX_BYTES].decode("utf-8", errors="ignore")
-
 
 # ── Password utilities ─────────────────────────────────────────────────────
 
 def hash_password(plain_password: str) -> str:
-    return pwd_context.hash(_truncate(plain_password))
+    return pwd_context.hash(plain_password)
 
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
-    return pwd_context.verify(_truncate(plain_password), hashed_password)
+    return pwd_context.verify(plain_password, hashed_password)
 
 
 # ── JWT utilities ──────────────────────────────────────────────────────────

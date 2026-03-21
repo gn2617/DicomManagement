@@ -1,21 +1,44 @@
 <template>
-  <nav class="navbar">
-    <div class="nav-brand">
-      <span class="logo">🏥</span>
-      <span class="brand-name">DICOM Manager</span>
-    </div>
+  <nav class="navbar navbar-expand-md navbar-dark bg-dark border-bottom border-secondary sticky-top">
+    <div class="container-fluid">
+      <!-- Brand -->
+      <span class="navbar-brand fw-bold">
+        <i class="bi bi-hospital me-2"></i>DICOM Manager
+      </span>
 
-    <div class="nav-links">
-      <router-link to="/studies" active-class="active">Studies</router-link>
-      <router-link v-if="auth.isAdmin" to="/admin" active-class="active">
-        Users
-      </router-link>
-    </div>
+      <!-- Toggler for mobile -->
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#mainNav"
+        aria-controls="mainNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
 
-    <div class="nav-user">
-      <span class="role-chip" :class="auth.role">{{ auth.role }}</span>
-      <span class="username">{{ auth.user?.username }}</span>
-      <button class="btn-logout" @click="handleLogout">Logout</button>
+      <!-- Links -->
+      <div class="collapse navbar-collapse" id="mainNav">
+        <ul class="navbar-nav me-auto mb-2 mb-md-0">
+          <li class="nav-item">
+            <router-link to="/studies" class="nav-link" active-class="active">Studies</router-link>
+          </li>
+          <li v-if="auth.isAdmin" class="nav-item">
+            <router-link to="/admin" class="nav-link" active-class="active">Users</router-link>
+          </li>
+        </ul>
+
+        <!-- User info -->
+        <div class="d-flex align-items-center gap-2">
+          <span :class="roleBadgeClass">{{ auth.role }}</span>
+          <span class="text-secondary small">{{ auth.user?.username }}</span>
+          <button class="btn btn-outline-danger btn-sm" @click="handleLogout">
+            <i class="bi bi-box-arrow-right me-1"></i>Logout
+          </button>
+        </div>
+      </div>
     </div>
   </nav>
 </template>
