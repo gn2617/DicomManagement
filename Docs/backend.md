@@ -566,6 +566,7 @@ All endpoints require any authenticated user.
 |---|---|---|---|
 | `GET` | `/patients/` | `name`, `patient_id`, `skip`, `limit` | List patients with optional partial-match filters. |
 | `GET` | `/patients/{patient_id}` | — | Fetch a single patient by DB ID. |
+| `GET` | `/patients/{patient_id}/studies` | `skip`, `limit` | List all non-deleted studies for a patient. |
 
 ---
 

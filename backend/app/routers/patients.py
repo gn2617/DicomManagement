@@ -1,9 +1,10 @@
 from typing import List, Optional
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session, select
 
 from ..database import get_session
 from ..models.patient import Patient, PatientRead
+from ..models.study import Study, StudyRead
 from ..models.user import User
 from ..core.dependencies import get_current_user
 
@@ -38,6 +39,28 @@ async def get_patient(
     """Get a single patient by DB ID."""
     patient = session.get(Patient, patient_id)
     if not patient:
-        from fastapi import HTTPException
         raise HTTPException(status_code=404, detail="Patient not found")
     return patient
+
+
+@router.get("/{patient_id}/studies", response_model=List[StudyRead])
+async def get_patient_studies(
+    patient_id: int,
+    skip: int = Query(default=0, ge=0),
+    limit: int = Query(default=200, le=500),
+    session: Session = Depends(get_session),
+    _: User = Depends(get_current_user),
+):
+    """List all non-deleted studies for a given patient."""
+    patient = session.get(Patient, patient_id)
+    if not patient:
+        raise HTTPException(status_code=404, detail="Patient not found")
+    query = (
+        select(Study)
+        .where(Study.patient_id == patient_id)
+        .where(Study.is_deleted == False)
+        .order_by(Study.study_date.desc())
+        .offset(skip)
+        .limit(limit)
+    )
+    return session.exec(query).all()

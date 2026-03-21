@@ -115,6 +115,22 @@ Bootstrap 5 is imported globally in `src/main.js` alongside `bootstrap-icons`. T
 
 ---
 
+## Stores
+
+### `stores/patients.js` — `usePatientsStore`
+
+**Purpose:** Pinia store for patient data fetching. Exposes `loading` and `error` reactive refs, and two async actions.
+
+**Actions:**
+| Action | Signature | Description |
+|---|---|---|
+| `fetchPatient` | `fetchPatient(id)` | `GET /patients/{id}` — returns the patient object or `null` on error. Sets `loading` and `error`. |
+| `fetchPatientStudies` | `fetchPatientStudies(id)` | `GET /patients/{id}/studies?limit=500` — returns an array of study objects (empty array on error). |
+
+**Usage:** Import with `import { usePatientsStore } from '@/stores/patients.js'` and call the async actions inside `onMounted`.
+
+---
+
 ## Views
 
 ### `LoginView.vue`
@@ -184,3 +200,26 @@ Bootstrap 5 is imported globally in `src/main.js` alongside `bootstrap-icons`. T
 - Edit/delete action buttons are `btn-outline-secondary` / `btn-outline-danger`.
 - The currently logged-in user's delete button is disabled.
 - Opens `UserForm.vue` modal for create/edit operations.
+
+---
+
+### `PatientView.vue`
+
+**Location:** `src/views/PatientView.vue`
+
+**Purpose:** Displays a patient's demographic information and lists all DICOM studies belonging to them.
+
+**Route:** `/patients/:id` (child of `/`, requires authentication)
+
+**Props:**
+| Prop | Type | Required | Description |
+|---|---|---|---|
+| `id` | `String` | Yes | The patient's DB integer ID (from the URL parameter) |
+
+**Behavior:**
+- Uses `usePatientsStore()` to fetch patient demographics and their studies in parallel via `Promise.all`.
+- Loading state shows a `spinner-border`; errors show `alert alert-danger`.
+- Patient info card shows name, DICOM Patient ID, date of birth, and sex.
+- Each study is rendered as a clickable `card` that navigates to `/studies/:id`.
+- Displays study description, date, accession number, and referring physician for each study.
+- A "Back to Worklist" link returns the user to `/studies`.

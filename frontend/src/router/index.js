@@ -29,6 +29,12 @@ const routes = [
         props: true,
       },
       {
+        path: '/patients/:id',
+        name: 'PatientDetail',
+        component: () => import('@/views/PatientView.vue'),
+        props: true,
+      },
+      {
         path: '/admin',
         name: 'Admin',
         component: () => import('@/views/AdminView.vue'),
