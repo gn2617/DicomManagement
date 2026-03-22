@@ -6,6 +6,9 @@ if TYPE_CHECKING:
     from .patient import Patient
     from .series import Series
 
+# Import for nested schema
+from .patient import PatientRead
+
 
 class Study(SQLModel, table=True):
     __tablename__ = "studies"
@@ -38,6 +41,7 @@ class StudyRead(SQLModel):
     referring_physician: Optional[str]
     is_deleted: bool
     created_at: datetime
+    patient: Optional["PatientRead"] = None  # Nested patient data for display
 
 
 class StudyUpdate(SQLModel):

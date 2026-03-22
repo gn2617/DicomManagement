@@ -48,8 +48,9 @@ async def lifespan(app: FastAPI):
     # Seed admin user if not present
     import sys, os
     sys.path.insert(0, os.path.dirname(os.path.dirname(__file__)))
-    from seed import seed_admin
+    from seed import seed_admin, seed_demo_data
     seed_admin()
+    seed_demo_data()
 
     # Start background services
     start_worker(dicom_queue, settings)

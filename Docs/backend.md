@@ -80,21 +80,21 @@ backend/
 
 Inherits from `pydantic_settings.BaseSettings`. All fields are read from environment variables (or `.env`). Provides a single source of truth for all runtime configuration.
 
-| Field | Type | Default | Description |
-|---|---|---|---|
-| `database_url` | `str` | — | PostgreSQL connection string |
-| `secret_key` | `str` | — | JWT signing key |
-| `access_token_expire_minutes` | `int` | `60` | Access token TTL (minutes) |
-| `refresh_token_expire_days` | `int` | `7` | Refresh token TTL (days) |
-| `admin_username` | `str` | `"admin"` | Default admin username for seeding |
-| `admin_email` | `str` | `"admin@hospital.local"` | Default admin email |
-| `admin_password` | `str` | `"Admin1234!"` | Default admin password |
-| `dicom_ae_title` | `str` | `"DICOM_MGR"` | AE title for the C-STORE SCP |
-| `dicom_port` | `int` | `11112` | Port for the DICOM listener |
-| `hot_folder` | `str` | `"/data/hot_folder"` | Directory watched for dropped `.dcm` files |
-| `dicom_incoming` | `str` | `"/data/dicom_incoming"` | Temporary landing zone for C-STORE received files |
-| `dicom_store` | `str` | `"/data/dicom_store"` | Organized permanent storage root |
-| `thumbnail_dir` | `str` | `"/data/thumbnails"` | Directory for generated PNG thumbnails |
+| Field                         | Type  | Default                  | Description                                       |
+| ----------------------------- | ----- | ------------------------ | ------------------------------------------------- |
+| `database_url`                | `str` | —                        | PostgreSQL connection string                      |
+| `secret_key`                  | `str` | —                        | JWT signing key                                   |
+| `access_token_expire_minutes` | `int` | `60`                     | Access token TTL (minutes)                        |
+| `refresh_token_expire_days`   | `int` | `7`                      | Refresh token TTL (days)                          |
+| `admin_username`              | `str` | `"admin"`                | Default admin username for seeding                |
+| `admin_email`                 | `str` | `"admin@hospital.local"` | Default admin email                               |
+| `admin_password`              | `str` | `"Admin1234!"`           | Default admin password                            |
+| `dicom_ae_title`              | `str` | `"DICOM_MGR"`            | AE title for the C-STORE SCP                      |
+| `dicom_port`                  | `int` | `11112`                  | Port for the DICOM listener                       |
+| `hot_folder`                  | `str` | `"/data/hot_folder"`     | Directory watched for dropped `.dcm` files        |
+| `dicom_incoming`              | `str` | `"/data/dicom_incoming"` | Temporary landing zone for C-STORE received files |
+| `dicom_store`                 | `str` | `"/data/dicom_store"`    | Organized permanent storage root                  |
+| `thumbnail_dir`               | `str` | `"/data/thumbnails"`     | Directory for generated PNG thumbnails            |
 
 ### `get_settings()` (function)
 
@@ -115,6 +115,7 @@ Returns a cached `Settings` instance (using `@lru_cache`). Import and call this 
 Manages the full startup and shutdown sequence of the application:
 
 **Startup sequence:**
+
 1. Calls `create_db_and_tables()` to ensure all ORM-defined tables exist.
 2. Calls `seed_admin()` to create the default admin user if none exists.
 3. Calls `start_worker(dicom_queue, settings)` — launches the background ingestion worker.
@@ -185,18 +186,18 @@ Patient (1) ──< Study (1) ──< Series (1) ──< Instance
 
 ORM table `patients`. Represents a single patient identity sourced from DICOM tags.
 
-| Field | Type | DICOM Tag | Notes |
-|---|---|---|---|
-| `id` | `int` | — | Primary key |
-| `patient_id` | `str` | `(0010,0020)` | Unique, indexed |
-| `patient_name` | `str \| None` | `(0010,0010)` | |
-| `birth_date` | `date \| None` | `(0010,0030)` | |
-| `sex` | `str \| None` | `(0010,0040)` | |
-| `created_at` | `datetime` | — | Auto-set on insert |
+| Field          | Type           | DICOM Tag     | Notes              |
+| -------------- | -------------- | ------------- | ------------------ |
+| `id`           | `int`          | —             | Primary key        |
+| `patient_id`   | `str`          | `(0010,0020)` | Unique, indexed    |
+| `patient_name` | `str \| None`  | `(0010,0010)` |                    |
+| `birth_date`   | `date \| None` | `(0010,0030)` |                    |
+| `sex`          | `str \| None`  | `(0010,0040)` |                    |
+| `created_at`   | `datetime`     | —             | Auto-set on insert |
 
 **Relationship:** `studies` → `List[Study]`
 
-**Schema:** `PatientRead` — used for all patient API responses.
+**Schema:** `PatientRead` — used for all patient API responses. `PatientCreate` — request body for `POST /patients/` (fields: `patient_id` required; `patient_name`, `birth_date`, `sex` optional).
 
 ---
 
@@ -204,23 +205,24 @@ ORM table `patients`. Represents a single patient identity sourced from DICOM ta
 
 ORM table `studies`. Represents a DICOM study (imaging encounter).
 
-| Field | Type | DICOM Tag | Notes |
-|---|---|---|---|
-| `id` | `int` | — | Primary key |
-| `patient_id` | `int \| None` | — | FK → `patients.id`, indexed |
-| `study_instance_uid` | `str` | `(0020,000D)` | Unique, indexed |
-| `study_date` | `date \| None` | `(0008,0020)` | |
-| `study_time` | `str \| None` | `(0008,0030)` | |
-| `study_description` | `str \| None` | `(0008,1030)` | |
-| `accession_number` | `str \| None` | `(0008,0050)` | |
-| `referring_physician` | `str \| None` | `(0008,0090)` | |
-| `is_deleted` | `bool` | — | Soft-delete flag; default `False` |
-| `created_at` | `datetime` | — | Auto-set on insert |
+| Field                 | Type           | DICOM Tag     | Notes                             |
+| --------------------- | -------------- | ------------- | --------------------------------- |
+| `id`                  | `int`          | —             | Primary key                       |
+| `patient_id`          | `int \| None`  | —             | FK → `patients.id`, indexed       |
+| `study_instance_uid`  | `str`          | `(0020,000D)` | Unique, indexed                   |
+| `study_date`          | `date \| None` | `(0008,0020)` |                                   |
+| `study_time`          | `str \| None`  | `(0008,0030)` |                                   |
+| `study_description`   | `str \| None`  | `(0008,1030)` |                                   |
+| `accession_number`    | `str \| None`  | `(0008,0050)` |                                   |
+| `referring_physician` | `str \| None`  | `(0008,0090)` |                                   |
+| `is_deleted`          | `bool`         | —             | Soft-delete flag; default `False` |
+| `created_at`          | `datetime`     | —             | Auto-set on insert                |
 
 **Relationships:** `patient` → `Patient`, `series_list` → `List[Series]`
 
 **Schemas:**
-- `StudyRead` — API response shape.
+
+- `StudyRead` — API response shape. Includes nested `patient` field (optional `PatientRead`) for displaying patient information without additional queries.
 - `StudyUpdate` — Partial update payload. Only `study_description`, `accession_number`, `referring_physician` are mutable via the API.
 
 ---
@@ -229,16 +231,16 @@ ORM table `studies`. Represents a DICOM study (imaging encounter).
 
 ORM table `series`. Represents a DICOM series within a study.
 
-| Field | Type | DICOM Tag | Notes |
-|---|---|---|---|
-| `id` | `int` | — | Primary key |
-| `study_id` | `int \| None` | — | FK → `studies.id`, indexed |
-| `series_instance_uid` | `str` | `(0020,000E)` | Unique, indexed |
-| `modality` | `str \| None` | `(0008,0060)` | e.g. `CT`, `MR`, `DX` |
-| `series_number` | `int \| None` | `(0020,0011)` | |
-| `series_description` | `str \| None` | `(0008,103E)` | |
-| `series_date` | `date \| None` | `(0008,0021)` | |
-| `created_at` | `datetime` | — | Auto-set on insert |
+| Field                 | Type           | DICOM Tag     | Notes                      |
+| --------------------- | -------------- | ------------- | -------------------------- |
+| `id`                  | `int`          | —             | Primary key                |
+| `study_id`            | `int \| None`  | —             | FK → `studies.id`, indexed |
+| `series_instance_uid` | `str`          | `(0020,000E)` | Unique, indexed            |
+| `modality`            | `str \| None`  | `(0008,0060)` | e.g. `CT`, `MR`, `DX`      |
+| `series_number`       | `int \| None`  | `(0020,0011)` |                            |
+| `series_description`  | `str \| None`  | `(0008,103E)` |                            |
+| `series_date`         | `date \| None` | `(0008,0021)` |                            |
+| `created_at`          | `datetime`     | —             | Auto-set on insert         |
 
 **Relationships:** `study` → `Study`, `instances` → `List[Instance]`
 
@@ -250,20 +252,20 @@ ORM table `series`. Represents a DICOM series within a study.
 
 ORM table `instances`. Represents a single DICOM SOP instance (one `.dcm` file).
 
-| Field | Type | DICOM Tag | Notes |
-|---|---|---|---|
-| `id` | `int` | — | Primary key |
-| `series_id` | `int \| None` | — | FK → `series.id`, indexed |
-| `sop_instance_uid` | `str` | `(0008,0018)` | Unique, indexed |
-| `sop_class_uid` | `str \| None` | `(0008,0016)` | |
-| `instance_number` | `int \| None` | `(0020,0013)` | |
-| `rows` | `int \| None` | `(0028,0010)` | Image height in pixels |
-| `columns` | `int \| None` | `(0028,0011)` | Image width in pixels |
-| `window_center` | `float \| None` | `(0028,1050)` | Windowing for display |
-| `window_width` | `float \| None` | `(0028,1051)` | Windowing for display |
-| `file_path` | `str` | — | Absolute container path to `.dcm` file |
-| `thumbnail_path` | `str \| None` | — | Absolute container path to PNG (nullable for SR/KO/PR) |
-| `created_at` | `datetime` | — | Auto-set on insert |
+| Field              | Type            | DICOM Tag     | Notes                                                  |
+| ------------------ | --------------- | ------------- | ------------------------------------------------------ |
+| `id`               | `int`           | —             | Primary key                                            |
+| `series_id`        | `int \| None`   | —             | FK → `series.id`, indexed                              |
+| `sop_instance_uid` | `str`           | `(0008,0018)` | Unique, indexed                                        |
+| `sop_class_uid`    | `str \| None`   | `(0008,0016)` |                                                        |
+| `instance_number`  | `int \| None`   | `(0020,0013)` |                                                        |
+| `rows`             | `int \| None`   | `(0028,0010)` | Image height in pixels                                 |
+| `columns`          | `int \| None`   | `(0028,0011)` | Image width in pixels                                  |
+| `window_center`    | `float \| None` | `(0028,1050)` | Windowing for display                                  |
+| `window_width`     | `float \| None` | `(0028,1051)` | Windowing for display                                  |
+| `file_path`        | `str`           | —             | Absolute container path to `.dcm` file                 |
+| `thumbnail_path`   | `str \| None`   | —             | Absolute container path to PNG (nullable for SR/KO/PR) |
+| `created_at`       | `datetime`      | —             | Auto-set on insert                                     |
 
 **Relationship:** `series` → `Series`
 
@@ -275,16 +277,16 @@ ORM table `instances`. Represents a single DICOM SOP instance (one `.dcm` file).
 
 ORM table `users`. Represents a system user with an assigned role.
 
-| Field | Type | Notes |
-|---|---|---|
-| `id` | `int` | Primary key |
-| `username` | `str` | Unique, indexed |
-| `email` | `str` | Unique, indexed |
-| `role` | `UserRole` | Enum; default `viewer` |
-| `is_active` | `bool` | Default `True`; inactive users cannot authenticate |
-| `hashed_password` | `str` | bcrypt hash |
-| `created_at` | `datetime` | Auto-set |
-| `updated_at` | `datetime` | Updated manually on `PUT /users/{id}` |
+| Field             | Type       | Notes                                              |
+| ----------------- | ---------- | -------------------------------------------------- |
+| `id`              | `int`      | Primary key                                        |
+| `username`        | `str`      | Unique, indexed                                    |
+| `email`           | `str`      | Unique, indexed                                    |
+| `role`            | `UserRole` | Enum; default `viewer`                             |
+| `is_active`       | `bool`     | Default `True`; inactive users cannot authenticate |
+| `hashed_password` | `str`      | bcrypt hash                                        |
+| `created_at`      | `datetime` | Auto-set                                           |
+| `updated_at`      | `datetime` | Updated manually on `PUT /users/{id}`              |
 
 ### `UserRole` (enum)
 
@@ -298,6 +300,7 @@ class UserRole(str, enum.Enum):
 ```
 
 **Schemas:**
+
 - `UserCreate` — registration payload (includes `password`).
 - `UserRead` — API response (excludes `hashed_password`).
 - `UserUpdate` — partial update payload for admin-managed edits.
@@ -385,12 +388,12 @@ Extracts structured metadata from a `pydicom.FileDataset` object and returns a f
 
 #### Helper functions (module-private)
 
-| Function | Purpose |
-|---|---|
-| `_safe_str(tag_value)` | Converts a pydicom tag value to a stripped string, or `None` |
-| `_safe_int(tag_value)` | Converts to `int` or `None` on failure |
+| Function                 | Purpose                                                                                     |
+| ------------------------ | ------------------------------------------------------------------------------------------- |
+| `_safe_str(tag_value)`   | Converts a pydicom tag value to a stripped string, or `None`                                |
+| `_safe_int(tag_value)`   | Converts to `int` or `None` on failure                                                      |
 | `_safe_float(tag_value)` | Converts to `float` or `None`; handles multi-value DS sequences by taking the first element |
-| `_safe_date(tag_value)` | Converts a DICOM 8-digit date string to `"YYYY-MM-DD"` format, or `None` |
+| `_safe_date(tag_value)`  | Converts a DICOM 8-digit date string to `"YYYY-MM-DD"` format, or `None`                    |
 
 #### `parse_metadata(ds)` → `dict`
 
@@ -420,6 +423,7 @@ def generate_thumbnail(dcm_path: str, thumbnail_dir: str) -> Optional[str]
 ```
 
 Processing steps:
+
 1. Reads the DICOM file with `pydicom`.
 2. Returns `None` immediately if the dataset has no `pixel_array` (e.g. SR, KO, PR objects).
 3. For multi-frame datasets, selects the middle frame.
@@ -441,6 +445,7 @@ Runs a **DICOM C-STORE SCP** using `pynetdicom` to receive DICOM files sent over
 #### `_build_handler(incoming_dir, file_queue)` → `callable`
 
 Factory that returns a `EVT_C_STORE` handler function. When triggered, the handler:
+
 1. Saves the received encoded DICOM dataset to `incoming_dir/{uuid4()}.dcm`.
 2. Puts the file path onto `file_queue`.
 3. Returns DICOM status `0x0000` (Success) or `0xC001` (Failure) on error.
@@ -457,6 +462,7 @@ def start_dicom_listener(
 ```
 
 Starts a `pynetdicom` AE server in a background **daemon thread** named `"DicomListener"`. The server:
+
 - Accepts all standard DICOM storage SOP classes with all transfer syntaxes (`AllStoragePresentationContexts`).
 - Listens on `0.0.0.0:{port}` (default: `11112`).
 - Blocks inside the daemon thread (`block=True`).
@@ -534,11 +540,11 @@ All routers require a valid JWT Bearer token (via `get_current_user`) unless oth
 
 ### `app/routers/auth.py` — prefix `/auth`
 
-| Method | Path | Auth | Description |
-|---|---|---|---|
-| `POST` | `/auth/login` | None | Authenticate with `application/x-www-form-urlencoded` credentials. Returns `access_token` + `refresh_token`. |
-| `POST` | `/auth/refresh` | None | Exchange a valid refresh token for a new token pair. |
-| `GET` | `/auth/me` | Any authenticated user | Returns the current user's id, username, email, role, and active status. |
+| Method | Path            | Auth                   | Description                                                                                                  |
+| ------ | --------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `POST` | `/auth/login`   | None                   | Authenticate with `application/x-www-form-urlencoded` credentials. Returns `access_token` + `refresh_token`. |
+| `POST` | `/auth/refresh` | None                   | Exchange a valid refresh token for a new token pair.                                                         |
+| `GET`  | `/auth/me`      | Any authenticated user | Returns the current user's id, username, email, role, and active status.                                     |
 
 **Token payload structure:** `{ "sub": "<user_id>", "role": "<role>", "username": "<username>", "type": "access"|"refresh", "exp": <timestamp> }`
 
@@ -548,38 +554,37 @@ All routers require a valid JWT Bearer token (via `get_current_user`) unless oth
 
 All endpoints require `admin` role.
 
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/users/` | List all users. |
-| `POST` | `/users/` | Create a new user. Returns `409` on duplicate username/email. |
-| `GET` | `/users/{user_id}` | Fetch a single user by ID. |
-| `PUT` | `/users/{user_id}` | Update user fields (username, email, role, is_active, password). |
-| `DELETE` | `/users/{user_id}` | Delete a user. Cannot delete own account. |
+| Method   | Path               | Description                                                      |
+| -------- | ------------------ | ---------------------------------------------------------------- |
+| `GET`    | `/users/`          | List all users.                                                  |
+| `POST`   | `/users/`          | Create a new user. Returns `409` on duplicate username/email.    |
+| `GET`    | `/users/{user_id}` | Fetch a single user by ID.                                       |
+| `PUT`    | `/users/{user_id}` | Update user fields (username, email, role, is_active, password). |
+| `DELETE` | `/users/{user_id}` | Delete a user. Cannot delete own account.                        |
 
 ---
 
 ### `app/routers/patients.py` — prefix `/patients`
 
-All endpoints require any authenticated user.
-
-| Method | Path | Query Params | Description |
-|---|---|---|---|
-| `GET` | `/patients/` | `name`, `patient_id`, `skip`, `limit` | List patients with optional partial-match filters. |
-| `GET` | `/patients/{patient_id}` | — | Fetch a single patient by DB ID. |
-| `GET` | `/patients/{patient_id}/studies` | `skip`, `limit` | List all non-deleted studies for a patient. |
+| Method | Path                             | Required Role          | Description                                                                                     |
+| ------ | -------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------- |
+| `GET`  | `/patients/`                     | Any authenticated      | List patients with optional partial-match filters (`name`, `patient_id`, `skip`, `limit`).      |
+| `POST` | `/patients/`                     | `admin`, `radiologist` | Create a new patient record. Returns 409 if `patient_id` already exists. Body: `PatientCreate`. |
+| `GET`  | `/patients/{patient_id}`         | Any authenticated      | Fetch a single patient by DB ID.                                                                |
+| `GET`  | `/patients/{patient_id}/studies` | Any authenticated      | List all non-deleted studies for a patient (`skip`, `limit`).                                   |
 
 ---
 
 ### `app/routers/studies.py` — prefix `/studies`
 
-| Method | Path | Required Role | Description |
-|---|---|---|---|
-| `GET` | `/studies/` | Any authenticated | List studies (excludes soft-deleted). Supports filters: `patient_id`, `modality`, `date_from`, `date_to`, `description`, `skip`, `limit`. Modality filter joins to `Series`. |
-| `GET` | `/studies/{study_id}` | Any authenticated | Fetch a single non-deleted study. |
-| `PUT` | `/studies/{study_id}` | `admin`, `radiologist` | Edit `study_description`, `accession_number`, `referring_physician`. |
-| `DELETE` | `/studies/{study_id}` | `admin`, `radiologist` | Soft-delete (sets `is_deleted=True`). |
-| `DELETE` | `/studies/{study_id}/hard` | `admin` only | Hard-delete: removes all `.dcm` and thumbnail files from disk, then deletes all Instance, Series, and Study rows. |
-| `GET` | `/studies/{study_id}/download` | Any authenticated | Streams all `.dcm` files for the study as a ZIP archive. |
+| Method   | Path                           | Required Role          | Description                                                                                                                                                                                                               |
+| -------- | ------------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET`    | `/studies/`                    | Any authenticated      | List studies (excludes soft-deleted). Supports filters: `patient_id`, `modality`, `date_from`, `date_to`, `description`, `skip`, `limit`. Modality filter joins to `Series`. Includes nested patient data for each study. |
+| `GET`    | `/studies/{study_id}`          | Any authenticated      | Fetch a single non-deleted study. Includes nested patient data.                                                                                                                                                           |
+| `PUT`    | `/studies/{study_id}`          | `admin`, `radiologist` | Edit `study_description`, `accession_number`, `referring_physician`.                                                                                                                                                      |
+| `DELETE` | `/studies/{study_id}`          | `admin`, `radiologist` | Soft-delete (sets `is_deleted=True`).                                                                                                                                                                                     |
+| `DELETE` | `/studies/{study_id}/hard`     | `admin` only           | Hard-delete: removes all `.dcm` and thumbnail files from disk, then deletes all Instance, Series, and Study rows.                                                                                                         |
+| `GET`    | `/studies/{study_id}/download` | Any authenticated      | Streams all `.dcm` files for the study as a ZIP archive.                                                                                                                                                                  |
 
 ---
 
@@ -587,10 +592,10 @@ All endpoints require any authenticated user.
 
 All endpoints require any authenticated user.
 
-| Method | Path | Query Params | Description |
-|---|---|---|---|
-| `GET` | `/series/` | `study_id`, `modality`, `skip`, `limit` | List series with optional filters. |
-| `GET` | `/series/{series_id}` | — | Fetch a single series by DB ID. |
+| Method | Path                  | Query Params                            | Description                        |
+| ------ | --------------------- | --------------------------------------- | ---------------------------------- |
+| `GET`  | `/series/`            | `study_id`, `modality`, `skip`, `limit` | List series with optional filters. |
+| `GET`  | `/series/{series_id}` | —                                       | Fetch a single series by DB ID.    |
 
 ---
 
@@ -598,12 +603,12 @@ All endpoints require any authenticated user.
 
 All endpoints require any authenticated user.
 
-| Method | Path | Description |
-|---|---|---|
-| `GET` | `/instances/` | List instances, optionally filtered by `series_id`. Ordered by `instance_number`. |
-| `GET` | `/instances/{instance_id}` | Fetch a single instance by DB ID. |
-| `GET` | `/instances/{instance_id}/thumbnail` | Serve the PNG thumbnail as `image/png`. Returns `404` if no thumbnail exists or the file is missing. |
-| `GET` | `/instances/{instance_id}/download` | Download the raw `.dcm` file as `application/dicom` with a `Content-Disposition: attachment` header. |
+| Method | Path                                 | Description                                                                                          |
+| ------ | ------------------------------------ | ---------------------------------------------------------------------------------------------------- |
+| `GET`  | `/instances/`                        | List instances, optionally filtered by `series_id`. Ordered by `instance_number`.                    |
+| `GET`  | `/instances/{instance_id}`           | Fetch a single instance by DB ID.                                                                    |
+| `GET`  | `/instances/{instance_id}/thumbnail` | Serve the PNG thumbnail as `image/png`. Returns `404` if no thumbnail exists or the file is missing. |
+| `GET`  | `/instances/{instance_id}/download`  | Download the raw `.dcm` file as `application/dicom` with a `Content-Disposition: attachment` header. |
 
 ---
 
@@ -656,13 +661,13 @@ Two independent entry points feed a single shared `queue.Queue`, which is consum
 
 ## Role-Based Access Control
 
-| Role | List/View | Edit Study | Soft Delete | Hard Delete | Manage Users |
-|---|---|---|---|---|---|
-| `admin` | ✅ | ✅ | ✅ | ✅ | ✅ |
-| `radiologist` | ✅ | ✅ | ✅ | ❌ | ❌ |
-| `technician` | ✅ | ❌ | ❌ | ❌ | ❌ |
-| `referring_physician` | ✅ | ❌ | ❌ | ❌ | ❌ |
-| `viewer` | ✅ | ❌ | ❌ | ❌ | ❌ |
+| Role                  | List/View | Edit Study | Soft Delete | Hard Delete | Manage Users |
+| --------------------- | --------- | ---------- | ----------- | ----------- | ------------ |
+| `admin`               | ✅        | ✅         | ✅          | ✅          | ✅           |
+| `radiologist`         | ✅        | ✅         | ✅          | ❌          | ❌           |
+| `technician`          | ✅        | ❌         | ❌          | ❌          | ❌           |
+| `referring_physician` | ✅        | ❌         | ❌          | ❌          | ❌           |
+| `viewer`              | ✅        | ❌         | ❌          | ❌          | ❌           |
 
 Upload access (feeding the ingestion queue via C-STORE or hot folder) is a service-level concern not gated by the HTTP API. The DICOM listener and watcher accept all incoming files.
 
@@ -672,20 +677,20 @@ Upload access (feeding the ingestion queue via C-STORE or hot folder) is a servi
 
 Key Python packages used by the backend:
 
-| Package | Purpose |
-|---|---|
-| `fastapi` | Web framework and dependency injection |
-| `uvicorn` | ASGI server |
-| `sqlmodel` | ORM (SQLAlchemy 2 + Pydantic) |
-| `pydantic-settings` | `Settings` class loading from `.env` |
-| `python-jose[cryptography]` | JWT encoding/decoding (HS256) |
-| `passlib[bcrypt]` | Password hashing |
-| `pydicom` | Reading DICOM files |
-| `pynetdicom` | DICOM C-STORE SCP network listener |
-| `Pillow` | PNG thumbnail generation |
-| `numpy` | Pixel array manipulation for thumbnails |
-| `watchdog` | Hot folder file system monitoring |
-| `alembic` | Database schema migrations |
-| `psycopg2-binary` | PostgreSQL driver |
+| Package                     | Purpose                                 |
+| --------------------------- | --------------------------------------- |
+| `fastapi`                   | Web framework and dependency injection  |
+| `uvicorn`                   | ASGI server                             |
+| `sqlmodel`                  | ORM (SQLAlchemy 2 + Pydantic)           |
+| `pydantic-settings`         | `Settings` class loading from `.env`    |
+| `python-jose[cryptography]` | JWT encoding/decoding (HS256)           |
+| `passlib[bcrypt]`           | Password hashing                        |
+| `pydicom`                   | Reading DICOM files                     |
+| `pynetdicom`                | DICOM C-STORE SCP network listener      |
+| `Pillow`                    | PNG thumbnail generation                |
+| `numpy`                     | Pixel array manipulation for thumbnails |
+| `watchdog`                  | Hot folder file system monitoring       |
+| `alembic`                   | Database schema migrations              |
+| `psycopg2-binary`           | PostgreSQL driver                       |
 
 Full version constraints are specified in `backend/requirements.txt`.

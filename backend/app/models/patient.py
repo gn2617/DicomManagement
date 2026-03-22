@@ -19,6 +19,13 @@ class Patient(SQLModel, table=True):
     studies: List["Study"] = Relationship(back_populates="patient")
 
 
+class PatientCreate(SQLModel):
+    patient_id: str = Field(max_length=64)
+    patient_name: Optional[str] = Field(default=None, max_length=256)
+    birth_date: Optional[date] = Field(default=None)
+    sex: Optional[str] = Field(default=None, max_length=4)
+
+
 class PatientRead(SQLModel):
     id: int
     patient_id: str

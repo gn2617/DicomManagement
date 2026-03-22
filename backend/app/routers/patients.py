@@ -3,10 +3,10 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session, select
 
 from ..database import get_session
-from ..models.patient import Patient, PatientRead
+from ..models.patient import Patient, PatientCreate, PatientRead
 from ..models.study import Study, StudyRead
 from ..models.user import User
-from ..core.dependencies import get_current_user
+from ..core.dependencies import get_current_user, require_editor
 
 router = APIRouter(prefix="/patients", tags=["patients"])
 
@@ -28,6 +28,28 @@ async def list_patients(
         query = query.where(Patient.patient_id.ilike(f"%{patient_id}%"))
     query = query.offset(skip).limit(limit)
     return session.exec(query).all()
+
+
+@router.post("/", response_model=PatientRead, status_code=201)
+async def create_patient(
+    payload: PatientCreate,
+    session: Session = Depends(get_session),
+    _: User = Depends(require_editor),
+):
+    """Create a new patient record. Requires editor role (admin or radiologist)."""
+    existing = session.exec(
+        select(Patient).where(Patient.patient_id == payload.patient_id)
+    ).first()
+    if existing:
+        raise HTTPException(
+            status_code=409,
+            detail=f"Patient with ID '{payload.patient_id}' already exists",
+        )
+    patient = Patient.model_validate(payload)
+    session.add(patient)
+    session.commit()
+    session.refresh(patient)
+    return patient
 
 
 @router.get("/{patient_id}", response_model=PatientRead)

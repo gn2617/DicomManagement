@@ -10,14 +10,14 @@ Bootstrap 5 is imported globally in `src/main.js` alongside `bootstrap-icons`. T
 
 ## Dependencies
 
-| Package | Version | Purpose |
-|---|---|---|
-| `bootstrap` | ^5.3.3 | UI components, layout, utility classes |
-| `bootstrap-icons` | ^1.11.3 | Icon font used throughout the UI |
-| `vue` | ^3.5.13 | Frontend framework |
-| `vue-router` | ^4.4.5 | Client-side routing |
-| `pinia` | ^2.2.6 | State management |
-| `axios` | ^1.7.9 | HTTP client |
+| Package           | Version | Purpose                                |
+| ----------------- | ------- | -------------------------------------- |
+| `bootstrap`       | ^5.3.3  | UI components, layout, utility classes |
+| `bootstrap-icons` | ^1.11.3 | Icon font used throughout the UI       |
+| `vue`             | ^3.5.13 | Frontend framework                     |
+| `vue-router`      | ^4.4.5  | Client-side routing                    |
+| `pinia`           | ^2.2.6  | State management                       |
+| `axios`           | ^1.7.9  | HTTP client                            |
 
 ---
 
@@ -41,6 +41,7 @@ Bootstrap 5 is imported globally in `src/main.js` alongside `bootstrap-icons`. T
 **Props:** None (reads from `useAuthStore()`).
 
 **Behavior:**
+
 - Renders a Bootstrap `navbar navbar-dark bg-dark` that is `sticky-top`.
 - Collapses to a hamburger menu on small screens (`navbar-expand-md`).
 - Displays links to `/studies` and `/admin` (admin-only, controlled via `auth.isAdmin`).
@@ -67,7 +68,11 @@ Bootstrap 5 is imported globally in `src/main.js` alongside `bootstrap-icons`. T
 | `delete` | `study` | Emitted when the delete button is clicked |
 
 **Behavior:**
+
 - Uses `table table-hover table-sm` Bootstrap classes with a `table-dark` header.
+- Patient column displays patient name (or patient ID) with a clickable link to the patient detail page.
+- Shows a warning icon with tooltip when a study has no associated patient or patient data is unavailable.
+- Tooltips are initialized using Bootstrap's tooltip component on mount.
 - The delete button (`btn btn-outline-danger btn-sm`) is only shown when `auth.canDelete` is `true`.
 
 ---
@@ -90,6 +95,7 @@ Bootstrap 5 is imported globally in `src/main.js` alongside `bootstrap-icons`. T
 | `cancel` | — | Emitted when the modal is dismissed |
 
 **Behavior:**
+
 - Rendered as a Bootstrap `modal d-block` overlay with a semi-transparent backdrop.
 - Uses `form-control`, `form-select`, `form-check` for inputs.
 - In edit mode, the password field is optional (blank = keep existing).
@@ -109,6 +115,7 @@ Bootstrap 5 is imported globally in `src/main.js` alongside `bootstrap-icons`. T
 | `instance` | `Object` | Yes | DICOM instance object (must include `id`, `instance_number`, `thumbnail_path`) |
 
 **Behavior:**
+
 - Renders a Bootstrap `card` with a `ratio ratio-1x1` image area.
 - Falls back to a `bi-file-earmark-medical` icon placeholder if no thumbnail is available or the image fails to load (`imgError` ref).
 - On click, triggers an authenticated download of the raw `.dcm` file via the API.
@@ -142,6 +149,7 @@ Bootstrap 5 is imported globally in `src/main.js` alongside `bootstrap-icons`. T
 **Layout:** `min-vh-100` centered container with a `card shadow-lg`.
 
 **Behavior:**
+
 - Submits `username` and `password` to `auth.login()`.
 - Displays a Bootstrap `alert alert-danger` on error.
 - Shows a Bootstrap `spinner-border` during the loading state.
@@ -166,6 +174,7 @@ Bootstrap 5 is imported globally in `src/main.js` alongside `bootstrap-icons`. T
 **Purpose:** Main worklist — lists DICOM studies with filtering and pagination.
 
 **Behavior:**
+
 - Filter row uses Bootstrap `row g-2` grid with `form-control form-control-sm` inputs.
 - Loading state shows a `spinner-border`; errors show `alert alert-danger`.
 - Pagination uses Bootstrap `pagination pagination-sm` with `page-item`/`page-link`.
@@ -180,6 +189,7 @@ Bootstrap 5 is imported globally in `src/main.js` alongside `bootstrap-icons`. T
 **Purpose:** Detailed view of a single study including all series and instance thumbnails.
 
 **Behavior:**
+
 - Study metadata shown in a Bootstrap `card`.
 - Each series is rendered as its own `card` with a `card-header` (modality badge + series info).
 - Instances rendered in a Bootstrap responsive grid (`row row-cols-2 row-cols-sm-3 ... g-2`) using `DicomThumbnail`.
@@ -194,6 +204,7 @@ Bootstrap 5 is imported globally in `src/main.js` alongside `bootstrap-icons`. T
 **Purpose:** User management panel (admin-only).
 
 **Behavior:**
+
 - Users listed in a `table table-hover table-sm` with a `table-dark` header.
 - Role badges use `roleBadgeMap` for consistent Bootstrap badge color classes.
 - Active/inactive status uses `badge bg-success` / `badge bg-danger`.
@@ -217,6 +228,7 @@ Bootstrap 5 is imported globally in `src/main.js` alongside `bootstrap-icons`. T
 | `id` | `String` | Yes | The patient's DB integer ID (from the URL parameter) |
 
 **Behavior:**
+
 - Uses `usePatientsStore()` to fetch patient demographics and their studies in parallel via `Promise.all`.
 - Loading state shows a `spinner-border`; errors show `alert alert-danger`.
 - Patient info card shows name, DICOM Patient ID, date of birth, and sex.

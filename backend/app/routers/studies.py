@@ -7,11 +7,13 @@ from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from fastapi.responses import StreamingResponse
 from sqlmodel import Session, select
+from sqlalchemy.orm import selectinload
 
 from ..database import get_session
 from ..models.study import Study, StudyRead, StudyUpdate
 from ..models.series import Series
 from ..models.instance import Instance
+from ..models.patient import Patient
 from ..models.user import User
 from ..core.dependencies import get_current_user, require_editor, require_soft_delete, require_admin
 
@@ -31,7 +33,7 @@ async def list_studies(
     _: User = Depends(get_current_user),
 ):
     """List studies with optional filters. Excludes soft-deleted studies."""
-    query = select(Study).where(Study.is_deleted == False)
+    query = select(Study).where(Study.is_deleted == False).options(selectinload(Study.patient))
 
     if patient_id is not None:
         query = query.where(Study.patient_id == patient_id)
@@ -60,7 +62,9 @@ async def get_study(
     session: Session = Depends(get_session),
     _: User = Depends(get_current_user),
 ):
-    study = session.get(Study, study_id)
+    # Eagerly load patient relationship
+    query = select(Study).where(Study.id == study_id).options(selectinload(Study.patient))
+    study = session.exec(query).first()
     if not study or study.is_deleted:
         raise HTTPException(status_code=404, detail="Study not found")
     return study
