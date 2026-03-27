@@ -127,7 +127,6 @@ def seed_demo_data() -> None:
                 "study_date": date(2025, 11, 3),
                 "study_time": "083012",
                 "study_description": "Chest CT — Pulmonary Follow-up",
-                "accession_number": "ACC-2025-001",
                 "referring_physician": "Webb Marcus",
             },
             {
@@ -135,7 +134,6 @@ def seed_demo_data() -> None:
                 "study_date": date(2026, 1, 14),
                 "study_time": "141530",
                 "study_description": "Abdomen MRI — Liver Lesion Evaluation",
-                "accession_number": "ACC-2026-002",
                 "referring_physician": "Webb Marcus",
             },
         ],
@@ -145,7 +143,6 @@ def seed_demo_data() -> None:
                 "study_date": date(2025, 8, 19),
                 "study_time": "093045",
                 "study_description": "Mammography — Bilateral Screening",
-                "accession_number": "ACC-2025-003",
                 "referring_physician": "Morgan Patricia",
             },
             {
@@ -153,7 +150,6 @@ def seed_demo_data() -> None:
                 "study_date": date(2026, 2, 7),
                 "study_time": "104500",
                 "study_description": "Brain MRI — Migraine Workup",
-                "accession_number": "ACC-2026-004",
                 "referring_physician": "Morgan Patricia",
             },
         ],
@@ -163,7 +159,6 @@ def seed_demo_data() -> None:
                 "study_date": date(2025, 5, 22),
                 "study_time": "115500",
                 "study_description": "Chest X-Ray — Post-op Monitoring",
-                "accession_number": "ACC-2025-005",
                 "referring_physician": "Collins Henry",
             },
             {
@@ -171,7 +166,6 @@ def seed_demo_data() -> None:
                 "study_date": date(2025, 12, 1),
                 "study_time": "080000",
                 "study_description": "Hip X-Ray — Right Hip Pain",
-                "accession_number": "ACC-2025-006",
                 "referring_physician": "Collins Henry",
             },
         ],
@@ -181,7 +175,6 @@ def seed_demo_data() -> None:
                 "study_date": date(2026, 1, 5),
                 "study_time": "130000",
                 "study_description": "Pelvis Ultrasound — Routine OB",
-                "accession_number": "ACC-2026-007",
                 "referring_physician": "Torres Isabel",
             },
             {
@@ -189,7 +182,6 @@ def seed_demo_data() -> None:
                 "study_date": date(2026, 3, 10),
                 "study_time": "092200",
                 "study_description": "Thyroid Ultrasound — Nodule Assessment",
-                "accession_number": "ACC-2026-008",
                 "referring_physician": "Torres Isabel",
             },
         ],
@@ -199,7 +191,6 @@ def seed_demo_data() -> None:
                 "study_date": date(2025, 7, 11),
                 "study_time": "075000",
                 "study_description": "Cardiac CT — Coronary Artery Assessment",
-                "accession_number": "ACC-2025-009",
                 "referring_physician": "Webb Marcus",
             },
             {
@@ -207,7 +198,6 @@ def seed_demo_data() -> None:
                 "study_date": date(2026, 2, 28),
                 "study_time": "161000",
                 "study_description": "Lumbar Spine MRI — Low Back Pain",
-                "accession_number": "ACC-2026-010",
                 "referring_physician": "Collins Henry",
             },
         ],
@@ -306,7 +296,7 @@ def seed_demo_data() -> None:
                     session.add(study)
                     session.flush()
                     study_map[s["study_instance_uid"]] = study
-                    log.info("[Seed] Demo study created: %s", s["accession_number"])
+                    log.info("[Seed] Demo study created: %s", s["study_description"])
         session.commit()
 
         # ── Series ────────────────────────────────────────────────────────

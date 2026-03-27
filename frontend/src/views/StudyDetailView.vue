@@ -26,10 +26,6 @@
                 ><i class="bi bi-calendar3 me-1"></i
                 >{{ study.study_date || "—" }}</span
               >
-              <span class="me-3"
-                ><i class="bi bi-file-text me-1"></i
-                >{{ study.accession_number || "—" }}</span
-              >
               <span
                 ><i class="bi bi-person-badge me-1"></i
                 >{{ study.referring_physician || "—" }}</span
@@ -49,6 +45,71 @@
           >
             <i class="bi bi-download me-1"></i>Download Study (.zip)
           </button>
+        </div>
+      </div>
+
+      <!-- Study Notes Card -->
+      <div class="card mb-4 shadow-sm">
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-start mb-3">
+            <h5 class="mb-0 fw-semibold">
+              <i class="bi bi-journal-text me-2 text-info"></i>Notes
+              <span class="badge bg-secondary ms-2">{{ notes.length }}</span>
+            </h5>
+            <button
+              v-if="auth.canEdit"
+              @click="openNotesModal"
+              class="btn btn-sm btn-primary"
+            >
+              <i class="bi bi-plus-lg me-1"></i>Add Note
+            </button>
+          </div>
+
+          <!-- Notes list -->
+          <div v-if="notes.length === 0" class="text-muted fst-italic">
+            <i class="bi bi-info-circle me-1"></i>No notes added yet.
+          </div>
+          <div v-else class="d-flex flex-column gap-3">
+            <div
+              v-for="note in notes"
+              :key="note.id"
+              class="border rounded p-3"
+            >
+              <div
+                class="d-flex justify-content-between align-items-start mb-2"
+              >
+                <div class="small text-secondary">
+                  <i class="bi bi-person-circle me-1"></i
+                  >{{ note.created_by_username }}
+                  <span class="mx-2">•</span>
+                  <i class="bi bi-clock me-1"></i
+                  >{{ formatDate(note.created_at) }}
+                  <span v-if="note.updated_at" class="fst-italic">
+                    (edited {{ formatDate(note.updated_at) }})
+                  </span>
+                </div>
+                <div v-if="canEditNote(note)" class="d-flex gap-1">
+                  <button
+                    @click="editNote(note)"
+                    class="btn btn-sm btn-outline-secondary"
+                    title="Edit note"
+                  >
+                    <i class="bi bi-pencil"></i>
+                  </button>
+                  <button
+                    @click="deleteNote(note.id)"
+                    class="btn btn-sm btn-outline-danger"
+                    title="Delete note"
+                  >
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </div>
+              </div>
+              <p class="mb-0" style="white-space: pre-wrap">
+                {{ note.content }}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -85,6 +146,66 @@
         No series found for this study.
       </div>
     </template>
+
+    <!-- Notes Modal -->
+    <div
+      v-if="showNotesModal"
+      class="modal show d-block"
+      tabindex="-1"
+      style="background-color: rgba(0, 0, 0, 0.5)"
+    >
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">
+              <i class="bi bi-journal-text me-2"></i
+              >{{ editingNote ? "Edit Note" : "Add New Note" }}
+            </h5>
+            <button
+              type="button"
+              class="btn-close"
+              @click="closeNotesModal"
+            ></button>
+          </div>
+          <div class="modal-body">
+            <textarea
+              v-model="noteContent"
+              class="form-control"
+              rows="10"
+              maxlength="5000"
+              placeholder="Add a note about this study..."
+              autofocus
+            ></textarea>
+            <div class="mt-2 text-end">
+              <small class="text-muted"
+                >{{ noteContent.length }} / 5000 characters</small
+              >
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              @click="closeNotesModal"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              class="btn btn-primary"
+              @click="saveNote"
+              :disabled="savingNote || !noteContent.trim()"
+            >
+              <span
+                v-if="savingNote"
+                class="spinner-border spinner-border-sm me-1"
+              ></span>
+              {{ editingNote ? "Save Changes" : "Add Note" }}
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 

@@ -84,10 +84,10 @@ async def update_study(
 
     if study_in.study_description is not None:
         study.study_description = study_in.study_description
-    if study_in.accession_number is not None:
-        study.accession_number = study_in.accession_number
     if study_in.referring_physician is not None:
         study.referring_physician = study_in.referring_physician
+    if study_in.notes is not None:
+        study.notes = study_in.notes
 
     session.add(study)
     session.commit()
@@ -187,7 +187,7 @@ async def download_study(
         buf.seek(0)
         yield buf.read()
 
-    study_label = (study.accession_number or str(study_id)).replace(" ", "_")
+    study_label = (study.study_description or str(study_id)).replace(" ", "_")
     return StreamingResponse(
         zip_stream(),
         media_type="application/zip",

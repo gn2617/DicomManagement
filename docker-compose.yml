@@ -1,5 +1,4 @@
 services:
-
   # ── PostgreSQL ─────────────────────────────────────────────────────────
   postgres:
     image: postgres:16-alpine
@@ -30,10 +29,10 @@ services:
     env_file:
       - .env
     ports:
-      - "8000:8000"       # FastAPI REST API
-      - "11112:11112"     # DICOM C-STORE SCP listener
+      - "8000:8000" # FastAPI REST API
+      - "11112:11112" # DICOM C-STORE SCP listener
     volumes:
-      - dicom_data:/data  # shared data volume: hot_folder, dicom_store, thumbnails
+      - ./data:/data # local bind mount: hot_folder, dicom_store, thumbnails
 
   # ── Vue 3 Frontend (Nginx) ─────────────────────────────────────────────
   frontend:
@@ -48,4 +47,3 @@ services:
 
 volumes:
   postgres_data:
-  dicom_data:

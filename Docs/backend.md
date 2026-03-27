@@ -186,18 +186,19 @@ Patient (1) ──< Study (1) ──< Series (1) ──< Instance
 
 ORM table `patients`. Represents a single patient identity sourced from DICOM tags.
 
-| Field          | Type           | DICOM Tag     | Notes              |
-| -------------- | -------------- | ------------- | ------------------ |
-| `id`           | `int`          | —             | Primary key        |
-| `patient_id`   | `str`          | `(0010,0020)` | Unique, indexed    |
-| `patient_name` | `str \| None`  | `(0010,0010)` |                    |
-| `birth_date`   | `date \| None` | `(0010,0030)` |                    |
-| `sex`          | `str \| None`  | `(0010,0040)` |                    |
-| `created_at`   | `datetime`     | —             | Auto-set on insert |
+| Field          | Type           | DICOM Tag     | Notes                               |
+| -------------- | -------------- | ------------- | ----------------------------------- |
+| `id`           | `int`          | —             | Primary key                         |
+| `patient_id`   | `str`          | `(0010,0020)` | Unique, indexed                     |
+| `patient_name` | `str \| None`  | `(0010,0010)` |                                     |
+| `birth_date`   | `date \| None` | `(0010,0030)` |                                     |
+| `sex`          | `str \| None`  | `(0010,0040)` |                                     |
+| `notes`        | `str \| None`  | —             | Custom notes field (max 2000 chars) |
+| `created_at`   | `datetime`     | —             | Auto-set on insert                  |
 
 **Relationship:** `studies` → `List[Study]`
 
-**Schema:** `PatientRead` — used for all patient API responses. `PatientCreate` — request body for `POST /patients/` (fields: `patient_id` required; `patient_name`, `birth_date`, `sex` optional).
+**Schema:** `PatientRead` — used for all patient API responses. `PatientCreate` — request body for `POST /patients/` (fields: `patient_id` required; `patient_name`, `birth_date`, `sex`, `notes` optional). `PatientUpdate` — request body for `PATCH /patients/{id}` (all fields optional; only provided fields are updated).
 
 ---
 
@@ -205,25 +206,25 @@ ORM table `patients`. Represents a single patient identity sourced from DICOM ta
 
 ORM table `studies`. Represents a DICOM study (imaging encounter).
 
-| Field                 | Type           | DICOM Tag     | Notes                             |
-| --------------------- | -------------- | ------------- | --------------------------------- |
-| `id`                  | `int`          | —             | Primary key                       |
-| `patient_id`          | `int \| None`  | —             | FK → `patients.id`, indexed       |
-| `study_instance_uid`  | `str`          | `(0020,000D)` | Unique, indexed                   |
-| `study_date`          | `date \| None` | `(0008,0020)` |                                   |
-| `study_time`          | `str \| None`  | `(0008,0030)` |                                   |
-| `study_description`   | `str \| None`  | `(0008,1030)` |                                   |
-| `accession_number`    | `str \| None`  | `(0008,0050)` |                                   |
-| `referring_physician` | `str \| None`  | `(0008,0090)` |                                   |
-| `is_deleted`          | `bool`         | —             | Soft-delete flag; default `False` |
-| `created_at`          | `datetime`     | —             | Auto-set on insert                |
+| Field                 | Type           | DICOM Tag     | Notes                               |
+| --------------------- | -------------- | ------------- | ----------------------------------- |
+| `id`                  | `int`          | —             | Primary key                         |
+| `patient_id`          | `int \| None`  | —             | FK → `patients.id`, indexed         |
+| `study_instance_uid`  | `str`          | `(0020,000D)` | Unique, indexed                     |
+| `study_date`          | `date \| None` | `(0008,0020)` |                                     |
+| `study_time`          | `str \| None`  | `(0008,0030)` |                                     |
+| `study_description`   | `str \| None`  | `(0008,1030)` |                                     |
+| `referring_physician` | `str \| None`  | `(0008,0090)` |                                     |
+| `notes`               | `str \| None`  | —             | Custom notes field (max 2000 chars) |
+| `is_deleted`          | `bool`         | —             | Soft-delete flag; default `False`   |
+| `created_at`          | `datetime`     | —             | Auto-set on insert                  |
 
 **Relationships:** `patient` → `Patient`, `series_list` → `List[Series]`
 
 **Schemas:**
 
 - `StudyRead` — API response shape. Includes nested `patient` field (optional `PatientRead`) for displaying patient information without additional queries.
-- `StudyUpdate` — Partial update payload. Only `study_description`, `accession_number`, `referring_physician` are mutable via the API.
+- `StudyUpdate` — Partial update payload. Only `study_description`, `referring_physician`, and `notes` are mutable via the API.
 
 ---
 
@@ -404,7 +405,7 @@ def parse_metadata(ds: pydicom.FileDataset) -> dict
 Parses a fully-loaded pydicom dataset. Returns a flat dictionary with the following keys:
 
 - **Patient:** `patient_id`, `patient_name`, `birth_date`, `sex`
-- **Study:** `study_instance_uid`, `study_date`, `study_time`, `study_description`, `accession_number`, `referring_physician`
+- **Study:** `study_instance_uid`, `study_date`, `study_time`, `study_description`, `referring_physician`, `notes`
 - **Series:** `series_instance_uid`, `modality`, `series_number`, `series_description`, `series_date`
 - **Instance:** `sop_instance_uid`, `sop_class_uid`, `instance_number`, `rows`, `columns`, `window_center`, `window_width`
 
@@ -566,12 +567,13 @@ All endpoints require `admin` role.
 
 ### `app/routers/patients.py` — prefix `/patients`
 
-| Method | Path                             | Required Role          | Description                                                                                     |
-| ------ | -------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------- |
-| `GET`  | `/patients/`                     | Any authenticated      | List patients with optional partial-match filters (`name`, `patient_id`, `skip`, `limit`).      |
-| `POST` | `/patients/`                     | `admin`, `radiologist` | Create a new patient record. Returns 409 if `patient_id` already exists. Body: `PatientCreate`. |
-| `GET`  | `/patients/{patient_id}`         | Any authenticated      | Fetch a single patient by DB ID.                                                                |
-| `GET`  | `/patients/{patient_id}/studies` | Any authenticated      | List all non-deleted studies for a patient (`skip`, `limit`).                                   |
+| Method  | Path                             | Required Role          | Description                                                                                                         |
+| ------- | -------------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `GET`   | `/patients/`                     | Any authenticated      | List patients with optional partial-match filters (`name`, `patient_id`, `skip`, `limit`).                          |
+| `POST`  | `/patients/`                     | `admin`, `radiologist` | Create a new patient record. Returns 409 if `patient_id` already exists. Body: `PatientCreate`.                     |
+| `GET`   | `/patients/{patient_id}`         | Any authenticated      | Fetch a single patient by DB ID.                                                                                    |
+| `PATCH` | `/patients/{patient_id}`         | `admin`, `radiologist` | Update patient information (notes, name, birth_date, sex). Only provided fields are updated. Body: `PatientUpdate`. |
+| `GET`   | `/patients/{patient_id}/studies` | Any authenticated      | List all non-deleted studies for a patient (`skip`, `limit`).                                                       |
 
 ---
 
@@ -581,7 +583,7 @@ All endpoints require `admin` role.
 | -------- | ------------------------------ | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GET`    | `/studies/`                    | Any authenticated      | List studies (excludes soft-deleted). Supports filters: `patient_id`, `modality`, `date_from`, `date_to`, `description`, `skip`, `limit`. Modality filter joins to `Series`. Includes nested patient data for each study. |
 | `GET`    | `/studies/{study_id}`          | Any authenticated      | Fetch a single non-deleted study. Includes nested patient data.                                                                                                                                                           |
-| `PUT`    | `/studies/{study_id}`          | `admin`, `radiologist` | Edit `study_description`, `accession_number`, `referring_physician`.                                                                                                                                                      |
+| `PUT`    | `/studies/{study_id}`          | `admin`, `radiologist` | Edit `study_description`, `referring_physician`, `notes`.                                                                                                                                                                 |
 | `DELETE` | `/studies/{study_id}`          | `admin`, `radiologist` | Soft-delete (sets `is_deleted=True`).                                                                                                                                                                                     |
 | `DELETE` | `/studies/{study_id}/hard`     | `admin` only           | Hard-delete: removes all `.dcm` and thumbnail files from disk, then deletes all Instance, Series, and Study rows.                                                                                                         |
 | `GET`    | `/studies/{study_id}/download` | Any authenticated      | Streams all `.dcm` files for the study as a ZIP archive.                                                                                                                                                                  |

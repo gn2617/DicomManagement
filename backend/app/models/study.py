@@ -5,6 +5,7 @@ from sqlmodel import SQLModel, Field, Relationship
 if TYPE_CHECKING:
     from .patient import Patient
     from .series import Series
+    from .note import Note
 
 # Import for nested schema
 from .patient import PatientRead
@@ -20,7 +21,6 @@ class Study(SQLModel, table=True):
     study_date: Optional[date] = Field(default=None)                          # DICOM (0008,0020)
     study_time: Optional[str] = Field(default=None, max_length=16)            # DICOM (0008,0030)
     study_description: Optional[str] = Field(default=None, max_length=256)    # DICOM (0008,1030)
-    accession_number: Optional[str] = Field(default=None, max_length=64)      # DICOM (0008,0050)
     referring_physician: Optional[str] = Field(default=None, max_length=256)  # DICOM (0008,0090)
 
     is_deleted: bool = Field(default=False)
@@ -28,6 +28,7 @@ class Study(SQLModel, table=True):
 
     patient: Optional["Patient"] = Relationship(back_populates="studies")
     series_list: List["Series"] = Relationship(back_populates="study")
+    notes: List["Note"] = Relationship(back_populates="study")
 
 
 class StudyRead(SQLModel):
@@ -37,7 +38,6 @@ class StudyRead(SQLModel):
     study_date: Optional[date]
     study_time: Optional[str]
     study_description: Optional[str]
-    accession_number: Optional[str]
     referring_physician: Optional[str]
     is_deleted: bool
     created_at: datetime
@@ -46,5 +46,4 @@ class StudyRead(SQLModel):
 
 class StudyUpdate(SQLModel):
     study_description: Optional[str] = None
-    accession_number: Optional[str] = None
     referring_physician: Optional[str] = None

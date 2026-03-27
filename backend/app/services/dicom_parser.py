@@ -64,7 +64,6 @@ def parse_metadata(ds) -> dict:
         "study_date": _safe_date(ds.get("StudyDate")),
         "study_time": _safe_str(ds.get("StudyTime")),
         "study_description": _safe_str(ds.get("StudyDescription")),
-        "accession_number": _safe_str(ds.get("AccessionNumber")),
         "referring_physician": _safe_str(ds.get("ReferringPhysicianName")),
 
         # ── Series ────────────────────────────────────────────────────────

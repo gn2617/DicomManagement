@@ -11,9 +11,6 @@
           </th>
           <th class="text-uppercase small fw-semibold text-secondary">Date</th>
           <th class="text-uppercase small fw-semibold text-secondary">
-            Accession
-          </th>
-          <th class="text-uppercase small fw-semibold text-secondary">
             Physician
           </th>
           <th class="text-uppercase small fw-semibold text-secondary">
@@ -59,7 +56,6 @@
           </td>
           <td>{{ study.study_description || "No description" }}</td>
           <td>{{ study.study_date || "—" }}</td>
-          <td>{{ study.accession_number || "—" }}</td>
           <td>{{ study.referring_physician || "—" }}</td>
           <td @click.stop>
             <button
@@ -72,7 +68,7 @@
           </td>
         </tr>
         <tr v-if="studies.length === 0">
-          <td colspan="6" class="text-center text-secondary py-4">
+          <td colspan="5" class="text-center text-secondary py-4">
             No studies found.
           </td>
         </tr>

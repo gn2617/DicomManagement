@@ -102,7 +102,6 @@ def process_dicom_file(filepath: str, settings) -> None:
                 study_date=_parse_date(meta.get("study_date")),
                 study_time=meta.get("study_time"),
                 study_description=meta.get("study_description"),
-                accession_number=meta.get("accession_number"),
                 referring_physician=meta.get("referring_physician"),
             )
             session.add(study)

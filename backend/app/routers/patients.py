@@ -3,7 +3,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlmodel import Session, select
 
 from ..database import get_session
-from ..models.patient import Patient, PatientCreate, PatientRead
+from ..models.patient import Patient, PatientCreate, PatientRead, PatientUpdate
 from ..models.study import Study, StudyRead
 from ..models.user import User
 from ..core.dependencies import get_current_user, require_editor
@@ -86,3 +86,26 @@ async def get_patient_studies(
         .limit(limit)
     )
     return session.exec(query).all()
+
+
+@router.patch("/{patient_id}", response_model=PatientRead)
+async def update_patient(
+    patient_id: int,
+    payload: PatientUpdate,
+    session: Session = Depends(get_session),
+    _: User = Depends(require_editor),
+):
+    """Update patient information (notes, name, etc.). Requires editor role."""
+    patient = session.get(Patient, patient_id)
+    if not patient:
+        raise HTTPException(status_code=404, detail="Patient not found")
+    
+    # Update only provided fields
+    update_data = payload.model_dump(exclude_unset=True)
+    for key, value in update_data.items():
+        setattr(patient, key, value)
+    
+    session.add(patient)
+    session.commit()
+    session.refresh(patient)
+    return patient

@@ -4,6 +4,7 @@ from sqlmodel import SQLModel, Field, Relationship
 
 if TYPE_CHECKING:
     from .study import Study
+    from .note import Note
 
 
 class Patient(SQLModel, table=True):
@@ -17,10 +18,17 @@ class Patient(SQLModel, table=True):
     created_at: datetime = Field(default_factory=datetime.utcnow)
 
     studies: List["Study"] = Relationship(back_populates="patient")
+    notes: List["Note"] = Relationship(back_populates="patient")
 
 
 class PatientCreate(SQLModel):
     patient_id: str = Field(max_length=64)
+    patient_name: Optional[str] = Field(default=None, max_length=256)
+    birth_date: Optional[date] = Field(default=None)
+    sex: Optional[str] = Field(default=None, max_length=4)
+
+
+class PatientUpdate(SQLModel):
     patient_name: Optional[str] = Field(default=None, max_length=256)
     birth_date: Optional[date] = Field(default=None)
     sex: Optional[str] = Field(default=None, max_length=4)

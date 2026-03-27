@@ -19,6 +19,7 @@ from .routers import (
     studies_router,
     series_router,
     instances_router,
+    notes_router,
 )
 from .services.dicom_listener import start_dicom_listener
 from .services.watcher import start_watcher
@@ -92,6 +93,7 @@ app.include_router(patients_router)
 app.include_router(studies_router)
 app.include_router(series_router)
 app.include_router(instances_router)
+app.include_router(notes_router)
 
 
 @app.get("/health", tags=["system"])

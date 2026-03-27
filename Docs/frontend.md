@@ -232,6 +232,9 @@ Bootstrap 5 is imported globally in `src/main.js` alongside `bootstrap-icons`. T
 - Uses `usePatientsStore()` to fetch patient demographics and their studies in parallel via `Promise.all`.
 - Loading state shows a `spinner-border`; errors show `alert alert-danger`.
 - Patient info card shows name, DICOM Patient ID, date of birth, and sex.
+- Patient notes card displays custom notes with an edit button (shown when `auth.canEdit` is `true`).
+- Clicking the edit button opens a Bootstrap modal (`modal d-block`) with a textarea for editing notes (max 2000 characters).
+- Notes are saved via `PATCH /patients/{id}` and immediately reflected in the UI upon successful save.
 - Each study is rendered as a clickable `card` that navigates to `/studies/:id`.
-- Displays study description, date, accession number, and referring physician for each study.
+- Displays study description, date, and referring physician for each study.
 - A "Back to Worklist" link returns the user to `/studies`.
